@@ -1,13 +1,99 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
-
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-.font-callsign {
-	@apply font-mono uppercase;
+@layer base {
+	html {
+		@apply bg-base-200 text-base-content antialiased;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	body {
+		@apply min-h-screen bg-base-200 font-sans;
+	}
+
+	/* Hours, dates and counts line up in columns; full-width spaces in dates look gappy. */
+	.font-mono {
+		font-variant-numeric: tabular-nums;
+		word-spacing: -0.3em;
+	}
+
+	/* word-spacing inherits; undo it for sans text inside mono containers. */
+	.font-sans,
+	.font-mono::placeholder {
+		word-spacing: normal;
+	}
 }
 
-body {
-	@apply min-h-screen;
+@layer components {
+	.font-callsign {
+		@apply font-mono font-semibold uppercase tracking-tight;
+	}
+
+	/* Standard content surface. */
+	.panel {
+		@apply rounded-box border border-base-300 bg-base-100 shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+	}
+
+	.panel-header {
+		@apply flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-5 py-4 sm:px-6;
+	}
+
+	.panel-body {
+		@apply px-5 py-5 sm:px-6;
+	}
+
+	/* daisyUI's disabled buttons nearly vanish on dark surfaces. */
+	.btn:disabled,
+	.btn[disabled] {
+		@apply border-transparent bg-base-300 text-base-content/40;
+	}
+
+	/* Secondary action on a light surface; use together with .btn. */
+	.btn-surface {
+		@apply border-base-300 bg-base-100 font-medium shadow-sm hover:border-base-content/25 hover:bg-base-200;
+	}
+
+	.eyebrow {
+		@apply text-xs font-semibold uppercase tracking-[0.12em] text-base-content/55;
+	}
+
+	.page-title {
+		@apply text-3xl font-semibold tracking-tight sm:text-4xl;
+	}
+
+	.section-title {
+		@apply text-lg font-semibold tracking-tight;
+	}
+
+	.muted {
+		@apply text-base-content/65;
+	}
+
+	.field-label {
+		@apply mb-1.5 flex items-baseline justify-between gap-2 text-sm font-medium;
+	}
+
+	/* Toggle chip used for bands, modes and filters. */
+	.chip {
+		@apply inline-flex h-8 min-w-12 select-none items-center justify-center gap-1.5 rounded-btn border border-base-300 bg-base-100 px-3 text-sm font-medium transition-colors hover:border-base-content/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+	}
+
+	.chip[aria-pressed='true'] {
+		@apply border-primary bg-primary text-primary-content hover:border-primary;
+	}
+
+	/* Small inline label for bands and modes. */
+	.tag {
+		@apply inline-flex items-center rounded border border-base-300 bg-base-200 px-1.5 py-px font-mono text-xs font-medium;
+	}
+
+	/* Availability grid cell outside the event window. */
+	.cell-outside {
+		background-image: repeating-linear-gradient(
+			-45deg,
+			oklch(var(--bc) / 0.09) 0 2px,
+			transparent 2px 6px
+		);
+	}
 }

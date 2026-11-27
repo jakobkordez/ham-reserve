@@ -1,52 +1,47 @@
 <script lang="ts">
 	import type { Event } from '$lib/interfaces/event.interface';
-	import { getUTCDateString, getUTCTimeString } from '$lib/util/date.util';
-	import ProgressBar from './progress-bar.svelte';
+	import { createTimeState } from '$lib/stores/time-state.svelte';
+	import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
+	import Fa from 'svelte-fa';
+	import EventDates from './event-dates.svelte';
+	import EventStatusPill from './event-status-pill.svelte';
+	import PrivateTag from './private-tag.svelte';
+	import { getEventStatus } from '$lib/util/status.util';
 
 	let { event }: { event: Event } = $props();
+
+	const now = createTimeState(30_000);
+	const status = $derived(getEventStatus(event, now.time));
 </script>
 
-<div class="rounded-lg bg-base-200 py-4 px-6 flex h-full flex-col justify-between gap-3">
+<a
+	href="/event/{event._id}"
+	class="panel group flex h-full flex-col gap-5 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary {status ===
+	'ended'
+		? 'opacity-75 hover:opacity-100'
+		: ''}"
+>
+	<div class="flex items-center gap-2">
+		<EventStatusPill {status} />
+		{#if event.isPrivate}
+			<PrivateTag />
+		{/if}
+		<Fa
+			icon={faArrowRight}
+			class="ml-auto text-sm text-base-content/30 transition group-hover:translate-x-0.5 group-hover:text-primary"
+		/>
+	</div>
+
 	<div>
-		<h1 class="font-callsign card-title mb-1 text-2xl">
-			{event.callsign}
-		</h1>
-
+		<h3 class="font-callsign text-2xl">{event.callsign}</h3>
 		{#if event.description}
-			<p>{event.description}</p>
+			<p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-base-content/70">
+				{event.description}
+			</p>
 		{:else}
-			<p class="font-light italic">Brez opisa</p>
-		{/if}
-
-		{#if event.fromDateTime && event.fromDateTime > new Date()}
-			<div class="badge badge-primary mt-3 w-full">Začetek kmalu</div>
-		{/if}
-
-		{#if event.toDateTime && event.toDateTime < new Date()}
-			<div class="badge badge-ghost mt-3 w-full">Zaključeno</div>
+			<p class="mt-1.5 text-sm italic text-base-content/45">Brez opisa</p>
 		{/if}
 	</div>
 
-	{#if (event.fromDateTime != undefined) !== (event.toDateTime != undefined)}
-		<div class="mt-2 text-sm">
-			<span class="font-bold">{event.fromDateTime ? 'Od' : 'Do'}:</span>{' '}
-			{getUTCDateString(event.fromDateTime ?? event.toDateTime!)}{' '}
-			{getUTCTimeString(event.fromDateTime ?? event.toDateTime!)}
-		</div>
-	{/if}
-
-	{#if event.fromDateTime && event.toDateTime}
-		<div class="mt-2 text-sm">
-			<div class="flex justify-between">
-				<div>{getUTCDateString(event.fromDateTime)}</div>
-				<div>{getUTCDateString(event.toDateTime)}</div>
-			</div>
-			<div class="flex justify-between">
-				<div>{getUTCTimeString(event.fromDateTime)}</div>
-				<div>{getUTCTimeString(event.toDateTime)}</div>
-			</div>
-
-			<ProgressBar start={event.fromDateTime} end={event.toDateTime} />
-		</div>
-	{/if}
-</div>
+	<EventDates {event} class="mt-auto" compact />
+</a>

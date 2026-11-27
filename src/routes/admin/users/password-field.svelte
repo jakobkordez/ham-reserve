@@ -2,7 +2,7 @@
 	import { faShuffle } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
-	let { value = $bindable('') }: { value: string } = $props();
+	let { value = $bindable(''), id = 'password' }: { value: string; id?: string } = $props();
 
 	function generateRandom(length: number) {
 		const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -14,10 +14,17 @@
 	}
 </script>
 
-<div class="flex gap-2">
-	<input type="text" id="password" class="input input-bordered flex-1" bind:value />
-	<button class="btn btn-primary" onclick={() => (value = generateRandom(8))}>
-		<Fa icon={faShuffle} />
-		<span>Naključno</span>
+<div class="join w-full">
+	<input
+		type="text"
+		{id}
+		class="input join-item input-bordered min-w-0 flex-1 font-mono"
+		autocomplete="off"
+		spellcheck="false"
+		bind:value
+	/>
+	<button type="button" class="btn join-item" onclick={() => (value = generateRandom(8))}>
+		<Fa icon={faShuffle} class="text-xs" />
+		Naključno
 	</button>
 </div>

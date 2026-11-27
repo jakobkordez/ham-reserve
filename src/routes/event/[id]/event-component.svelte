@@ -1,75 +1,89 @@
 <script lang="ts">
-	import ProgressBar from '$lib/components/progress-bar.svelte';
+	import BackLink from '$lib/components/back-link.svelte';
+	import EventDates from '$lib/components/event-dates.svelte';
+	import EventStatusPill from '$lib/components/event-status-pill.svelte';
+	import PrivateTag from '$lib/components/private-tag.svelte';
+	import { Role } from '$lib/enums/role.enum';
 	import type { Event } from '$lib/interfaces/event.interface';
-	import { getUTCString } from '$lib/util/date.util';
-	import { faInfoCircle } from '@fortawesome/free-solid-svg-icons';
+	import { getAuthContext } from '$lib/stores/auth-state.svelte';
+	import { createTimeState } from '$lib/stores/time-state.svelte';
+	import { getEventStatus } from '$lib/util/status.util';
+	import { faCircleInfo, faPen } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 	import FreeDatesComponent from './free-dates-component.svelte';
-	import Time from './time.svelte';
-	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import ReserveComponent from './reserve/reserve-component.svelte';
 	import MyReservations from './reserve/my-reservations.svelte';
-	import { Role } from '$lib/enums/role.enum';
-	import PrivateTag from '$lib/components/private-tag.svelte';
+	import ReserveComponent from './reserve/reserve-component.svelte';
 
 	const { event }: { event: Event } = $props();
 
 	const auth = getAuthContext();
+	const now = createTimeState(30_000);
 </script>
 
 <div class="flex flex-col gap-8">
-	<div>
-		<div class="flex justify-between">
-			<div class="flex flex-col items-start gap-2">
-				<h1 class="font-callsign text-4xl font-medium">
-					{event.callsign}
-				</h1>
-				<p class="opacity-90">{event.description}</p>
-				{#if event.isPrivate}
-					<PrivateTag />
+	<header class="flex flex-col gap-6">
+		<BackLink href="/" label="Vsi dogodki" />
+
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div class="flex min-w-0 flex-col gap-3">
+				<div class="flex flex-wrap items-center gap-2">
+					<EventStatusPill status={getEventStatus(event, now.time)} />
+					{#if event.isPrivate}
+						<PrivateTag />
+					{/if}
+				</div>
+				<h1 class="font-callsign break-all text-4xl sm:text-5xl">{event.callsign}</h1>
+				{#if event.description}
+					<p class="muted max-w-3xl text-base leading-relaxed sm:text-lg">{event.description}</p>
 				{/if}
 			</div>
 
 			{#if auth.user?.roles.includes(Role.Admin)}
-				<a href="/admin/events/{event._id}" class="btn btn-warning btn-sm">Uredi</a>
+				<a href="/admin/events/{event._id}" class="btn btn-surface btn-sm">
+					<Fa icon={faPen} class="text-xs" />
+					Upravljaj
+				</a>
 			{/if}
 		</div>
 
-		{#if event.fromDateTime && event.toDateTime}
-			<div class="mt-4">
-				<div class="mb-2 flex justify-between gap-6">
-					<div>{getUTCString(event.fromDateTime)}</div>
-					<div class="text-right">{getUTCString(event.toDateTime)}</div>
-				</div>
-				<ProgressBar start={event.fromDateTime} end={event.toDateTime} />
-			</div>
-		{/if}
-	</div>
+		<div class="panel panel-body">
+			<EventDates {event} />
+		</div>
+	</header>
 
-	<div>
-		<h2 class="mb-4 text-2xl">Prosti termini</h2>
-		<FreeDatesComponent {event} />
-	</div>
+	<FreeDatesComponent {event} />
 
 	{#if auth.user && event.access.includes(auth.user._id)}
-		<div>
-			<h2 class="mb-4 text-2xl">Moje rezervacije</h2>
-			<MyReservations eventId={event._id} />
-		</div>
+		<ReserveComponent {event} />
 
-		<div class="flex flex-col gap-4">
-			<h2 class="text-2xl">Nova rezervacija</h2>
-			<div class="alert">
-				<Fa icon={faInfoCircle} class="shrink-0 text-primary" />
-				Trenutni čas: <Time />
+		<section class="panel overflow-hidden">
+			<div class="panel-header">
+				<h2 class="section-title">Moje rezervacije</h2>
 			</div>
-			<ReserveComponent {event} />
+			<MyReservations eventId={event._id} />
+		</section>
+	{:else if auth.user === null}
+		<div
+			class="panel flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+		>
+			<div>
+				<div class="font-semibold">Želiš rezervirati termin?</div>
+				<p class="muted mt-1 text-sm">
+					Prijavi se s svojim klicnim znakom. Rezervirajo lahko operaterji, ki jim je organizator
+					dodelil dostop.
+				</p>
+			</div>
+			<a href="/login?redirect=/event/{event._id}" class="btn btn-primary shrink-0">
+				Prijava za rezervacijo
+			</a>
 		</div>
-	{:else if !auth.user}
-		<div>
-			<a href="/login?redirect=/event/{event._id}" class="btn">Prijavi se za rezervacijo</a>
+	{:else if auth.user}
+		<div class="panel flex items-start gap-3 p-5 sm:p-6">
+			<Fa icon={faCircleInfo} class="mt-0.5 shrink-0 text-primary" />
+			<div>
+				<div class="font-semibold">Za ta dogodek nimaš dovoljenja za rezervacije</div>
+				<p class="muted mt-1 text-sm">Za dostop se obrni na organizatorja dogodka.</p>
+			</div>
 		</div>
-	{:else}
-		<div class="alert">Žal nimate dovoljenja za rezervacijo tega dogodka</div>
 	{/if}
 </div>

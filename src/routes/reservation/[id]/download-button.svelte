@@ -41,17 +41,17 @@
 </script>
 
 {#snippet buttonContent()}
-	<Fa icon={faDownload} />
-	<span>Prenesi</span>
+	<Fa icon={faDownload} class="text-xs" />
+	<span>Prenesi ADIF</span>
 {/snippet}
 
-<button class="btn btn-sm {url ? 'hidden' : ''}" onclick={download}>
+<button class="btn btn-surface btn-sm {url ? 'hidden' : ''}" onclick={download}>
 	{@render buttonContent()}
 </button>
 <a
 	bind:this={aRef}
 	href={url}
-	class="btn btn-sm {url ? '' : 'hidden'}"
+	class="btn btn-surface btn-sm {url ? '' : 'hidden'}"
 	download="{event.callsign}_{reservation.user.substring(18)}_{reservation._id.substring(18)}.adi"
 >
 	{@render buttonContent()}

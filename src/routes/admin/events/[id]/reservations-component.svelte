@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { apiFunctions } from '$lib/api';
 	import Loading from '$lib/components/loading.svelte';
+	import ReservationStatusPill from '$lib/components/reservation-status-pill.svelte';
 	import type { Event } from '$lib/interfaces/event.interface';
 	import type { Reservation } from '$lib/interfaces/reservation.interface';
 	import type { User } from '$lib/interfaces/user.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { dayInMs, getUTCDateString, getUTCTimeString } from '$lib/util/date.util';
-	import { faFileCircleCheck, faFileCircleExclamation } from '@fortawesome/free-solid-svg-icons';
+	import { getUTCDateString, getUTCDMString, getUTCTimeString } from '$lib/util/date.util';
+	import { getReservationStatus } from '$lib/util/status.util';
+	import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
 	const { event }: { event: Event } = $props();
@@ -35,60 +37,79 @@
 			.catch(console.error);
 	});
 
-	function formatDateTime(reservation: Reservation) {
-		let ret =
-			getUTCDateString(reservation.startDateTime) +
-			' ' +
-			getUTCTimeString(reservation.startDateTime) +
-			' - ';
-		if (
-			Math.floor(reservation.endDateTime.valueOf() / dayInMs) !==
-			Math.floor(reservation.startDateTime.valueOf() / dayInMs)
-		) {
-			ret += getUTCDateString(reservation.endDateTime) + ' ';
-		}
-		return ret + getUTCTimeString(reservation.endDateTime);
+	function timeRange(r: Reservation) {
+		const t = getUTCTimeString;
+		if (getUTCDateString(r.startDateTime) === getUTCDateString(r.endDateTime))
+			return `${t(r.startDateTime)} – ${t(r.endDateTime)}`;
+		return `${t(r.startDateTime)} – ${getUTCDMString(r.endDateTime)} ${t(r.endDateTime)}`;
 	}
+
+	const now = new Date();
 </script>
 
-<div>
-	<h2 class="text-2xl">Rezervacije</h2>
+<section class="panel overflow-hidden">
+	<div class="panel-header">
+		<h2 class="section-title">Rezervacije</h2>
+		{#if reservations}
+			<span class="font-mono text-sm text-base-content/55">{reservations.length}</span>
+		{/if}
+	</div>
 
-	{#if reservations}
+	{#if !reservations}
+		<Loading class="py-8" />
+	{:else}
 		<div class="overflow-x-auto">
 			<table class="table">
 				<thead>
-					<tr>
-						<th>Uporabnik</th>
-						<th class="min-w-32">Čas</th>
-						<th>Območja</th>
-						<th>Načini</th>
+					<tr class="border-base-300 text-xs text-base-content/55">
+						<th>Operater</th>
+						<th>Termin (UTC)</th>
+						<th>Pasovi in načini</th>
+						<th>Status</th>
+						<th></th>
 					</tr>
 				</thead>
 				<tbody>
-					{#each reservations as reservation}
-						{@const username = users?.get(reservation.user)?.username}
-						<tr>
-							<td class="font-callsign text-lg">
-								{#if username}
-									{username}
+					{#each reservations as reservation (reservation._id)}
+						{@const user = users?.get(reservation.user)}
+						<tr class="border-base-300 transition-colors hover:bg-base-200/60">
+							<td>
+								{#if user}
+									<div class="font-callsign">{user.username}</div>
+									<div class="text-xs text-base-content/55">{user.name}</div>
 								{:else}
-									<Loading />
+									<span class="inline-block h-4 w-16 animate-pulse rounded bg-base-300"></span>
 								{/if}
 							</td>
-							<td>{formatDateTime(reservation)}</td>
-							<td>{reservation.bands.join(', ')}</td>
-							<td>{reservation.modes.join(', ')}</td>
-							<td>
-								{#if reservation.startDateTime < new Date()}
-									<Fa
-										icon={reservation.logSummary ? faFileCircleCheck : faFileCircleExclamation}
-										class="h-5 w-5 {reservation.logSummary ? 'text-green-400' : 'text-orange-300'}"
-									/>
-								{/if}
+							<td class="whitespace-nowrap font-mono text-sm">
+								{getUTCDateString(reservation.startDateTime)}
+								<div class="text-base-content/55">{timeRange(reservation)}</div>
 							</td>
 							<td>
-								<a href="/reservation/{reservation._id}" class="btn btn-sm">Več</a>
+								<div class="flex flex-wrap gap-1">
+									{#each reservation.bands as band}
+										<span class="tag">{band}</span>
+									{/each}
+									{#each reservation.modes as mode}
+										<span class="tag border-primary/25 bg-primary/10 text-primary">{mode}</span>
+									{/each}
+								</div>
+							</td>
+							<td><ReservationStatusPill status={getReservationStatus(reservation, now)} /></td>
+							<td class="text-right">
+								<a
+									href="/reservation/{reservation._id}"
+									class="btn btn-square btn-ghost btn-sm"
+									aria-label="Odpri rezervacijo"
+								>
+									<Fa icon={faChevronRight} class="text-xs" />
+								</a>
+							</td>
+						</tr>
+					{:else}
+						<tr>
+							<td colspan="5" class="py-10 text-center text-sm text-base-content/55">
+								Ni rezervacij.
 							</td>
 						</tr>
 					{/each}
@@ -96,4 +117,4 @@
 			</table>
 		</div>
 	{/if}
-</div>
+</section>

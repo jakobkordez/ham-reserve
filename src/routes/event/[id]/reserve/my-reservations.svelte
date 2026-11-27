@@ -17,7 +17,9 @@
 </script>
 
 {#await reservations}
-	<Loading />
+	<Loading class="py-8" />
 {:then reservations}
 	<ReservationsTable {reservations} />
+{:catch}
+	<div class="px-5 py-8 text-sm text-error sm:px-6">Rezervacij ni bilo mogoče naložiti.</div>
 {/await}
