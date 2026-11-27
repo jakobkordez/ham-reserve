@@ -5,7 +5,7 @@
 	import { faCaretLeft, faCaretRight } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
-	let { reservations, pageSize = 5 }: { reservations: Reservation[]; pageSize: number } = $props();
+	let { reservations, pageSize = 5 }: { reservations: Reservation[]; pageSize?: number } = $props();
 
 	let page = $state(0);
 
