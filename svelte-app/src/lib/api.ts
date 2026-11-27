@@ -6,7 +6,7 @@ import type { CreateEventDto } from './interfaces/create-event-dto.interface';
 import type { Reservation } from './interfaces/reservation.interface';
 import type { CreateReservationDto } from './interfaces/create-reservation-dto';
 
-const baseURL = 'https://reserve-api.jkob.cc';
+const baseURL = '/api';
 
 const api = axios.create({
 	baseURL,

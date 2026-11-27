@@ -2,6 +2,7 @@
 	"name": "svelte-app",
 	"version": "0.0.1",
 	"type": "module",
+	"packageManager": "pnpm@12.6.0",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -15,11 +16,12 @@
 	},
 	"devDependencies": {
 		"@fortawesome/free-solid-svg-icons": "^6.7.1",
-		"@sveltejs/adapter-auto": "^3.3.1",
+		"@sveltejs/adapter-vercel": "^5.10.3",
 		"@sveltejs/kit": "^2.9.1",
 		"@sveltejs/vite-plugin-svelte": "^4.0.2",
 		"@types/async-lock": "^1.4.2",
 		"@types/eslint": "^9.6.1",
+		"@types/jsonwebtoken": "^9.0.10",
 		"async-lock": "^1.4.1",
 		"autoprefixer": "^10.4.20",
 		"axios": "^1.7.9",
@@ -39,5 +41,13 @@
 		"typescript-eslint": "^8.18.0",
 		"vite": "^5.4.11",
 		"vitest": "^2.1.8"
+	},
+	"dependencies": {
+		"adif-parser-ts": "^0.7.10",
+		"bcryptjs": "^3.0.3",
+		"jsonwebtoken": "^9.0.3",
+		"libphonenumber-js": "^1.13.17",
+		"mongoose": "^9.13.1",
+		"zod": "^4.6.7"
 	}
 }
