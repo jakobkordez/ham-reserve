@@ -4,8 +4,6 @@
 	import BackLink from '$lib/components/back-link.svelte';
 	import { uppercaseInput } from '$lib/input-helpers';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 	import PasswordField from '../password-field.svelte';
 
 	const auth = getAuthContext();
@@ -41,97 +39,60 @@
 	}
 </script>
 
-<div class="mx-auto flex w-full max-w-xl flex-col gap-6">
+<div class="flex flex-col gap-6">
 	<BackLink href="/admin/users" label="Uporabniki" />
 
 	<form
-		class="panel"
+		class="card-box flex max-w-xl flex-col gap-4 p-5 sm:p-6"
 		onsubmit={(e) => {
 			e.preventDefault();
 			submit();
 		}}
 	>
-		<div class="panel-header">
-			<div>
-				<h1 class="section-title">Nov uporabnik</h1>
-				<p class="mt-0.5 text-sm text-base-content/60">
-					Ob prvi prijavi bo uporabnik pozvan k menjavi gesla.
-				</p>
-			</div>
-		</div>
+		<h1 class="font-semibold">Nov uporabnik</h1>
 
-		<div class="panel-body flex flex-col gap-4">
+		<label>
+			<span class="field-label">Klicni znak</span>
+			<input
+				type="text"
+				id="username"
+				class="input input-bordered w-full font-mono uppercase"
+				autocomplete="off"
+				use:uppercaseInput
+				bind:value={username}
+			/>
+		</label>
+		<div>
+			<label for="password" class="field-label">Začetno geslo</label>
+			<PasswordField bind:value={password} />
+		</div>
+		<label>
+			<span class="field-label">Ime in priimek</span>
+			<input type="text" id="name" class="input input-bordered w-full" bind:value={name} />
+		</label>
+		<div class="grid gap-4 sm:grid-cols-2">
 			<label>
-				<span class="field-label">Klicni znak</span>
+				<span class="field-label">E-pošta</span>
+				<input type="email" id="email" class="input input-bordered w-full" bind:value={email} />
+			</label>
+			<label>
+				<span class="field-label">Telefon</span>
 				<input
-					type="text"
-					id="username"
-					class="input input-bordered w-full font-mono uppercase"
-					placeholder="S50HQ"
-					autocomplete="off"
-					use:uppercaseInput
-					bind:value={username}
+					type="tel"
+					id="phone"
+					class="input input-bordered w-full font-mono"
+					bind:value={phone}
 				/>
 			</label>
-			<div>
-				<label for="password" class="field-label">Začetno geslo</label>
-				<PasswordField bind:value={password} />
-			</div>
-			<label>
-				<span class="field-label">Ime in priimek</span>
-				<input
-					type="text"
-					id="name"
-					class="input input-bordered w-full"
-					placeholder="Janez Novak"
-					bind:value={name}
-				/>
-			</label>
-			<div class="grid gap-4 sm:grid-cols-2">
-				<label>
-					<span class="field-label">
-						E-pošta
-						<span class="text-xs font-normal text-base-content/50">neobvezno</span>
-					</span>
-					<input
-						type="email"
-						id="email"
-						class="input input-bordered w-full"
-						placeholder="s50hq@hamradio.si"
-						bind:value={email}
-					/>
-				</label>
-				<label>
-					<span class="field-label">
-						Telefon
-						<span class="text-xs font-normal text-base-content/50">neobvezno</span>
-					</span>
-					<input
-						type="tel"
-						id="phone"
-						class="input input-bordered w-full"
-						placeholder="+386 40 555 555"
-						bind:value={phone}
-					/>
-				</label>
-			</div>
-
-			{#if error}
-				<div
-					class="flex items-center gap-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm"
-					role="alert"
-				>
-					<Fa icon={faCircleExclamation} class="shrink-0 text-error" />
-					{error[0].toUpperCase() + error.slice(1)}
-				</div>
-			{/if}
 		</div>
 
-		<div class="flex justify-end gap-2 border-t border-base-300 px-5 py-4 sm:px-6">
+		{#if error}
+			<p class="text-sm text-error" role="alert">{error[0].toUpperCase() + error.slice(1)}</p>
+		{/if}
+
+		<div class="flex gap-2">
+			<button class="btn btn-primary" disabled={!username || !password || !name}>Ustvari</button>
 			<a href="/admin/users" class="btn btn-ghost">Prekliči</a>
-			<button class="btn btn-primary" disabled={!username || !password || !name}>
-				Ustvari uporabnika
-			</button>
 		</div>
 	</form>
 </div>

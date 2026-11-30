@@ -3,9 +3,7 @@
 	import type { Event } from '$lib/interfaces/event.interface';
 	import type { Reservation } from '$lib/interfaces/reservation.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { faDownload } from '@fortawesome/free-solid-svg-icons';
 	import { tick } from 'svelte';
-	import Fa from 'svelte-fa';
 
 	const { event, reservation }: { event: Event; reservation: Reservation } = $props();
 
@@ -41,8 +39,7 @@
 </script>
 
 {#snippet buttonContent()}
-	<Fa icon={faDownload} class="text-xs" />
-	<span>Prenesi ADIF</span>
+	Prenesi
 {/snippet}
 
 <button class="btn btn-surface btn-sm {url ? 'hidden' : ''}" onclick={download}>

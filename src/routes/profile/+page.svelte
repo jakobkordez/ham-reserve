@@ -4,9 +4,6 @@
 	import ReservationsTable from '$lib/components/reservations-table.svelte';
 	import ResetPasswordAlert from '$lib/components/reset-password-alert.svelte';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { getReservationStatus } from '$lib/util/status.util';
-	import { faEnvelope, faPen, faPhone } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 
 	const auth = getAuthContext();
 
@@ -35,82 +32,41 @@
 			eventNames = names;
 		})
 		.catch(() => {});
-
-	function initials(name: string, username: string) {
-		const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-		if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-		return username.slice(0, 2).toUpperCase();
-	}
 </script>
 
 <svelte:head>
 	<title>Profil · Ham Reserve</title>
 </svelte:head>
 
-<div class="container flex flex-col gap-8 py-8 sm:py-10">
+<div class="container flex flex-col gap-6 py-8">
 	{#await promise}
 		<Loading />
 	{:then [user, reservations]}
-		{@const now = new Date()}
-		{@const missing = reservations.filter(
-			(r) => getReservationStatus(r, now) === 'missing-log'
-		).length}
-		{@const upcoming = reservations.filter((r) => r.startDateTime > now).length}
-
 		<ResetPasswordAlert />
 
-		<section class="panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
-			<span
-				class="grid size-16 shrink-0 place-items-center rounded-full bg-primary/10 text-xl font-semibold text-primary"
-				aria-hidden="true"
-			>
-				{initials(user.name, user.username)}
-			</span>
-			<div class="min-w-0 flex-1">
-				<h1 class="text-2xl font-semibold tracking-tight">{user.name}</h1>
-				<div class="font-callsign mt-0.5 text-base text-base-content/70">{user.username}</div>
-				<div class="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm text-base-content/70">
-					<span class="inline-flex items-center gap-2">
-						<Fa icon={faEnvelope} class="text-xs text-base-content/40" />
-						{user.email || 'E-pošta ni vpisana'}
-					</span>
-					<span class="inline-flex items-center gap-2">
-						<Fa icon={faPhone} class="text-xs text-base-content/40" />
-						{user.phone || 'Telefon ni vpisan'}
-					</span>
-				</div>
+		<section class="card-box flex flex-wrap items-start justify-between gap-4 p-5 sm:p-6">
+			<div>
+				<h1 class="font-callsign text-2xl">{user.username}</h1>
+				<p class="mt-0.5">{user.name}</p>
+				{#if user.email || user.phone}
+					<p class="muted mt-2 text-sm">
+						{[user.email, user.phone].filter(Boolean).join(' · ')}
+					</p>
+				{/if}
 			</div>
-			<a href="/profile/edit" class="btn btn-surface btn-sm self-start sm:self-center">
-				<Fa icon={faPen} class="text-xs" />
-				Uredi profil
-			</a>
+			<a href="/profile/edit" class="btn btn-surface btn-sm">Uredi</a>
 		</section>
 
-		<div class="grid gap-4 sm:grid-cols-3">
-			<div class="panel px-5 py-4">
-				<div class="eyebrow">Rezervacije</div>
-				<div class="mt-1 font-mono text-3xl font-medium tracking-tight">{reservations.length}</div>
+		<section class="card-box overflow-hidden">
+			<div class="card-title-row">
+				<h2>Rezervacije</h2>
 			</div>
-			<div class="panel px-5 py-4">
-				<div class="eyebrow">Prihajajoče</div>
-				<div class="mt-1 font-mono text-3xl font-medium tracking-tight">{upcoming}</div>
-			</div>
-			<div class="panel px-5 py-4 {missing > 0 ? 'border-warning/60 bg-warning/5' : ''}">
-				<div class="eyebrow">Manjkajoči dnevniki</div>
-				<div class="mt-1 font-mono text-3xl font-medium tracking-tight">{missing}</div>
-			</div>
-		</div>
-
-		<section class="panel overflow-hidden">
-			<div class="panel-header">
-				<h2 class="section-title">Moje rezervacije</h2>
-			</div>
-			<ReservationsTable {reservations} {eventNames} pageSize={8} />
+			<ReservationsTable {reservations} {eventNames} pageSize={10} />
 		</section>
 	{:catch}
-		<div class="flex flex-col items-center gap-4 py-20 text-center">
-			<h1 class="text-2xl font-semibold tracking-tight">Za ogled profila se prijavi</h1>
-			<a href="/login?redirect=/profile" class="btn btn-primary mt-2">Prijava</a>
+		<div class="py-16 text-center">
+			<h1 class="text-2xl font-bold">Prijava je potrebna</h1>
+			<a href="/login?redirect=/profile" class="btn btn-primary btn-sm mt-6">Prijava</a>
 		</div>
 	{/await}
 </div>

@@ -13,7 +13,7 @@
 <div>
 	<div class="field-label">
 		{label}
-		<span class="text-xs font-normal text-base-content/50">UTC</span>
+		<span class="font-normal text-base-content/50">(UTC)</span>
 	</div>
 	<div class="join w-full">
 		<input

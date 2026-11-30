@@ -12,16 +12,14 @@
 </script>
 
 <div
-	class="h-1.5 w-full overflow-hidden rounded-full bg-base-300 {className}"
+	class="h-1.5 w-full overflow-hidden rounded-full bg-base-200 {className}"
 	role="progressbar"
 	aria-valuemin={0}
 	aria-valuemax={100}
 	aria-valuenow={Math.round(progress)}
 >
 	<div
-		class="h-full rounded-full transition-[width] duration-700 {progress >= 100
-			? 'bg-base-content/30'
-			: 'bg-primary'}"
+		class="h-full rounded-full {progress >= 100 ? 'bg-base-content/25' : 'bg-primary'}"
 		style="width: {progress}%"
 	></div>
 </div>

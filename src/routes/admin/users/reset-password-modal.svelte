@@ -38,12 +38,10 @@
 </script>
 
 <div class="modal {user ? 'modal-open' : ''}" role="dialog" aria-modal="true">
-	<div class="modal-box max-w-md">
-		<h3 class="text-lg font-semibold">Ponastavi geslo</h3>
-		<p class="mt-2 text-sm text-base-content/70">
-			Nastavi začasno geslo za <span class="font-callsign text-base-content">{user?.username}</span
-			>. Ob naslednji prijavi bo uporabnik pozvan k menjavi gesla.
-		</p>
+	<div class="modal-box max-w-sm">
+		<h3 class="text-lg font-bold">
+			Novo geslo za <span class="font-callsign">{user?.username}</span>
+		</h3>
 		<div class="mt-4">
 			<PasswordField bind:value={password} />
 		</div>

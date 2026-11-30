@@ -1,12 +1,10 @@
 <script lang="ts">
 	import BackLink from '$lib/components/back-link.svelte';
-	import EventDates from '$lib/components/event-dates.svelte';
-	import EventStatusPill from '$lib/components/event-status-pill.svelte';
+	import EventRange from '$lib/components/event-range.svelte';
+	import EventStatusTag from '$lib/components/event-status.svelte';
 	import Loading from '$lib/components/loading.svelte';
 	import PrivateTag from '$lib/components/private-tag.svelte';
 	import { getEventStatus } from '$lib/util/status.util';
-	import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 	import type { PageData } from './$types';
 	import AccessComponent from './access-component.svelte';
 	import ReservationsComponent from './reservations-component.svelte';
@@ -17,36 +15,25 @@
 {#await data.event}
 	<Loading />
 {:then event}
-	<div class="flex flex-col gap-8">
-		<header class="flex flex-col gap-5">
-			<BackLink href="/admin/events" label="Vsi dogodki" />
+	<div class="flex flex-col gap-6">
+		<BackLink href="/admin/events" label="Dogodki" />
 
-			<div class="flex flex-wrap items-start justify-between gap-4">
-				<div class="flex min-w-0 flex-col gap-3">
-					<div class="flex flex-wrap items-center gap-2">
-						<EventStatusPill status={getEventStatus(event, new Date())} />
-						{#if event.isPrivate}
-							<PrivateTag />
-						{/if}
-					</div>
-					<div>
-						<h1 class="font-callsign break-all text-4xl">{event.callsign}</h1>
-						<div class="mt-1 font-mono text-xs text-base-content/45">ID {event._id}</div>
-					</div>
-					{#if event.description}
-						<p class="muted max-w-3xl">{event.description}</p>
+		<header>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex flex-wrap items-center gap-3">
+					<h1 class="font-callsign break-all text-3xl">{event.callsign}</h1>
+					<EventStatusTag status={getEventStatus(event, new Date())} />
+					{#if event.isPrivate}
+						<PrivateTag />
 					{/if}
 				</div>
-
-				<a href="/event/{event._id}" class="btn btn-surface btn-sm">
-					<Fa icon={faArrowUpRightFromSquare} class="text-xs" />
-					Javna stran
-				</a>
+				<a href="/event/{event._id}" class="btn btn-surface btn-sm">Javna stran</a>
 			</div>
-
-			<div class="panel panel-body">
-				<EventDates {event} />
-			</div>
+			{#if event.description}
+				<p class="mt-2 max-w-2xl text-base-content/75">{event.description}</p>
+			{/if}
+			<EventRange {event} class="mt-4" />
+			<p class="mt-2 font-mono text-xs text-base-content/40">{event._id}</p>
 		</header>
 
 		<AccessComponent {event} />
@@ -54,8 +41,8 @@
 		<ReservationsComponent {event} />
 	</div>
 {:catch}
-	<div class="flex flex-col items-center gap-4 py-16 text-center">
-		<h2 class="text-xl font-semibold tracking-tight">Dogodek ne obstaja</h2>
-		<a href="/admin/events" class="btn btn-primary btn-sm">Vsi dogodki</a>
+	<div class="py-16 text-center">
+		<h1 class="text-2xl font-bold">Dogodek ne obstaja</h1>
+		<a href="/admin/events" class="btn btn-surface btn-sm mt-6">Dogodki</a>
 	</div>
 {/await}

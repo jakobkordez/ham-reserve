@@ -1,7 +1,4 @@
 <script lang="ts">
-	import { faShuffle } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
-
 	let { value = $bindable(''), id = 'password' }: { value: string; id?: string } = $props();
 
 	function generateRandom(length: number) {
@@ -24,7 +21,6 @@
 		bind:value
 	/>
 	<button type="button" class="btn join-item" onclick={() => (value = generateRandom(8))}>
-		<Fa icon={faShuffle} class="text-xs" />
 		Naključno
 	</button>
 </div>

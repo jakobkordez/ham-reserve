@@ -3,8 +3,6 @@
 	import { page } from '$app/stores';
 	import { Role } from '$lib/enums/role.enum';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { faShieldHalved } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 
 	const auth = getAuthContext();
 
@@ -27,27 +25,21 @@
 	<title>Administracija · Ham Reserve</title>
 </svelte:head>
 
-<div class="container flex flex-col gap-8 py-8 sm:py-10">
-	<div class="flex flex-col gap-4 border-b border-base-300">
-		<div class="flex items-center gap-2 text-base-content/55">
-			<Fa icon={faShieldHalved} class="text-xs" />
-			<span class="eyebrow">Administracija</span>
-		</div>
-		<nav class="-mb-px flex gap-6" aria-label="Administracija">
-			{#each subPages as { name, href }}
-				{@const active = pathname.startsWith(href)}
-				<a
-					{href}
-					class="border-b-2 pb-3 text-sm font-medium transition-colors {active
-						? 'border-primary text-base-content'
-						: 'border-transparent text-base-content/60 hover:text-base-content'}"
-					aria-current={active ? 'page' : undefined}
-				>
-					{name}
-				</a>
-			{/each}
-		</nav>
-	</div>
+<div class="container flex flex-col gap-6 py-8">
+	<nav class="flex gap-1 self-start rounded-btn bg-base-300/60 p-1" aria-label="Administracija">
+		{#each subPages as { name, href }}
+			{@const active = pathname.startsWith(href)}
+			<a
+				{href}
+				class="rounded-[0.375rem] px-3 py-1 text-sm {active
+					? 'bg-base-100 font-medium shadow-sm'
+					: 'text-base-content/60 hover:text-base-content'}"
+				aria-current={active ? 'page' : undefined}
+			>
+				{name}
+			</a>
+		{/each}
+	</nav>
 
 	{@render children()}
 </div>

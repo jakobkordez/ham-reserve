@@ -3,8 +3,6 @@
 	import BackLink from '$lib/components/back-link.svelte';
 	import ResetPasswordAlert from '$lib/components/reset-password-alert.svelte';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { faCircleCheck, faCircleExclamation } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 
 	const auth = getAuthContext();
 	const user = $derived(auth.user);
@@ -84,162 +82,124 @@
 </script>
 
 <svelte:head>
-	<title>Nastavitve računa · Ham Reserve</title>
+	<title>Nastavitve · Ham Reserve</title>
 </svelte:head>
 
 {#snippet message(kind: 'success' | 'error', text: string)}
-	<div
-		class="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm {kind === 'success'
-			? 'border-success/35 bg-success/10'
-			: 'border-error/30 bg-error/10'}"
+	<p
+		class="text-sm {kind === 'success' ? 'text-base-content/70' : 'text-error'}"
 		role={kind === 'error' ? 'alert' : 'status'}
 	>
-		<Fa
-			icon={kind === 'success' ? faCircleCheck : faCircleExclamation}
-			class="shrink-0 {kind === 'success' ? 'text-success' : 'text-error'}"
-		/>
 		{text}
-	</div>
+	</p>
 {/snippet}
 
-<div class="container flex flex-col gap-8 py-8 sm:py-10">
-	<header class="flex flex-col gap-4">
-		<BackLink href="/profile" label="Profil" />
-		<h1 class="page-title">Nastavitve računa</h1>
-	</header>
+<div class="container flex flex-col gap-6 py-8">
+	<BackLink href="/profile" label="Profil" />
 
 	<ResetPasswordAlert />
 
-	<div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+	<div class="grid items-start gap-6 lg:grid-cols-2">
 		<form
-			class="panel"
+			class="card-box flex flex-col gap-4 p-5 sm:p-6"
 			onsubmit={(e) => {
 				e.preventDefault();
 				save();
 			}}
 		>
-			<div class="panel-header">
-				<h2 class="section-title">Osebni podatki</h2>
-			</div>
+			<h2 class="font-semibold">Podatki</h2>
 
-			<div class="panel-body flex flex-col gap-4">
-				<label>
-					<span class="field-label">Klicni znak</span>
-					<input
-						type="text"
-						value={user?.username ?? ''}
-						disabled
-						class="input input-bordered w-full font-mono disabled:border-base-300 disabled:bg-base-200 disabled:text-base-content/70"
-					/>
-				</label>
+			<label>
+				<span class="field-label">Ime in priimek</span>
+				<input
+					type="text"
+					autocomplete="name"
+					class="input input-bordered w-full {changed(name, user?.name)}"
+					bind:value={name}
+				/>
+			</label>
 
-				<label>
-					<span class="field-label">Ime in priimek</span>
-					<input
-						type="text"
-						autocomplete="name"
-						class="input input-bordered w-full {changed(name, user?.name)}"
-						bind:value={name}
-					/>
-				</label>
+			<label>
+				<span class="field-label">E-pošta</span>
+				<input
+					type="email"
+					autocomplete="email"
+					class="input input-bordered w-full {changed(email, user?.email)}"
+					bind:value={email}
+				/>
+			</label>
 
-				<label>
-					<span class="field-label">
-						E-pošta
-						<span class="text-xs font-normal text-base-content/50">neobvezno</span>
-					</span>
-					<input
-						type="email"
-						autocomplete="email"
-						class="input input-bordered w-full {changed(email, user?.email)}"
-						bind:value={email}
-					/>
-				</label>
+			<label>
+				<span class="field-label">Telefon</span>
+				<input
+					type="tel"
+					autocomplete="tel"
+					class="input input-bordered w-full font-mono {changed(phone, user?.phone)}"
+					bind:value={phone}
+				/>
+			</label>
 
-				<label>
-					<span class="field-label">
-						Telefonska številka
-						<span class="text-xs font-normal text-base-content/50">neobvezno</span>
-					</span>
-					<input
-						type="tel"
-						autocomplete="tel"
-						class="input input-bordered w-full {changed(phone, user?.phone)}"
-						bind:value={phone}
-					/>
-				</label>
+			{#if error}
+				{@render message('error', error)}
+			{/if}
+			{#if saved}
+				{@render message('success', 'Shranjeno.')}
+			{/if}
 
-				{#if error}
-					{@render message('error', error)}
-				{/if}
-				{#if saved}
-					{@render message('success', 'Spremembe so shranjene.')}
-				{/if}
-			</div>
-
-			<div class="flex justify-end border-t border-base-300 px-5 py-4 sm:px-6">
-				<button class="btn btn-primary">Shrani spremembe</button>
-			</div>
+			<button class="btn btn-primary self-start">Shrani</button>
 		</form>
 
 		<form
-			class="panel"
+			class="card-box flex flex-col gap-4 p-5 sm:p-6"
 			onsubmit={(e) => {
 				e.preventDefault();
 				changePassword();
 			}}
 		>
-			<div class="panel-header">
-				<h2 class="section-title">Geslo</h2>
-			</div>
+			<h2 class="font-semibold">Geslo</h2>
 
-			<div class="panel-body flex flex-col gap-4">
-				<label>
-					<span class="field-label">Trenutno geslo</span>
-					<input
-						type="password"
-						autocomplete="current-password"
-						class="input input-bordered w-full"
-						bind:value={oldPassword}
-					/>
-				</label>
+			<label>
+				<span class="field-label">Trenutno geslo</span>
+				<input
+					type="password"
+					autocomplete="current-password"
+					class="input input-bordered w-full"
+					bind:value={oldPassword}
+				/>
+			</label>
 
-				<label>
-					<span class="field-label">Novo geslo</span>
-					<input
-						type="password"
-						autocomplete="new-password"
-						class="input input-bordered w-full"
-						bind:value={newPassword}
-					/>
-				</label>
+			<label>
+				<span class="field-label">Novo geslo</span>
+				<input
+					type="password"
+					autocomplete="new-password"
+					class="input input-bordered w-full"
+					bind:value={newPassword}
+				/>
+			</label>
 
-				<label>
-					<span class="field-label">Ponovi novo geslo</span>
-					<input
-						type="password"
-						autocomplete="new-password"
-						class="input input-bordered w-full {newPasswordRepeat &&
-						newPassword !== newPasswordRepeat
-							? 'input-error'
-							: ''}"
-						bind:value={newPasswordRepeat}
-					/>
-				</label>
+			<label>
+				<span class="field-label">Ponovi novo geslo</span>
+				<input
+					type="password"
+					autocomplete="new-password"
+					class="input input-bordered w-full {newPasswordRepeat && newPassword !== newPasswordRepeat
+						? 'input-error'
+						: ''}"
+					bind:value={newPasswordRepeat}
+				/>
+			</label>
 
-				{#if passChangeError}
-					{@render message('error', passChangeError)}
-				{/if}
-				{#if passChanged}
-					{@render message('success', 'Geslo je spremenjeno.')}
-				{/if}
-			</div>
+			{#if passChangeError}
+				{@render message('error', passChangeError)}
+			{/if}
+			{#if passChanged}
+				{@render message('success', 'Geslo je spremenjeno.')}
+			{/if}
 
-			<div class="flex justify-end border-t border-base-300 px-5 py-4 sm:px-6">
-				<button class="btn btn-primary" disabled={!oldPassword || !newPassword}>
-					Spremeni geslo
-				</button>
-			</div>
+			<button class="btn btn-primary self-start" disabled={!oldPassword || !newPassword}>
+				Spremeni geslo
+			</button>
 		</form>
 	</div>
 </div>

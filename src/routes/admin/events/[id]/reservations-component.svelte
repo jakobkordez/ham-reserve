@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { apiFunctions } from '$lib/api';
 	import Loading from '$lib/components/loading.svelte';
-	import ReservationStatusPill from '$lib/components/reservation-status-pill.svelte';
+	import ReservationStatus from '$lib/components/reservation-status.svelte';
 	import type { Event } from '$lib/interfaces/event.interface';
 	import type { Reservation } from '$lib/interfaces/reservation.interface';
 	import type { User } from '$lib/interfaces/user.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
 	import { getUTCDateString, getUTCDMString, getUTCTimeString } from '$lib/util/date.util';
 	import { getReservationStatus } from '$lib/util/status.util';
-	import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 
 	const { event }: { event: Event } = $props();
 
@@ -40,77 +38,54 @@
 	function timeRange(r: Reservation) {
 		const t = getUTCTimeString;
 		if (getUTCDateString(r.startDateTime) === getUTCDateString(r.endDateTime))
-			return `${t(r.startDateTime)} – ${t(r.endDateTime)}`;
+			return `${t(r.startDateTime)}–${t(r.endDateTime)}`;
 		return `${t(r.startDateTime)} – ${getUTCDMString(r.endDateTime)} ${t(r.endDateTime)}`;
 	}
 
 	const now = new Date();
 </script>
 
-<section class="panel overflow-hidden">
-	<div class="panel-header">
-		<h2 class="section-title">Rezervacije</h2>
-		{#if reservations}
-			<span class="font-mono text-sm text-base-content/55">{reservations.length}</span>
-		{/if}
+<section class="card-box overflow-hidden">
+	<div class="card-title-row">
+		<h2>Rezervacije</h2>
 	</div>
 
 	{#if !reservations}
 		<Loading class="py-8" />
+	{:else if reservations.length === 0}
+		<p class="muted px-5 pb-5 pt-3 sm:px-6">Ni rezervacij.</p>
 	{:else}
 		<div class="overflow-x-auto">
-			<table class="table">
+			<table class="data-table mt-3">
 				<thead>
-					<tr class="border-base-300 text-xs text-base-content/55">
+					<tr>
 						<th>Operater</th>
 						<th>Termin (UTC)</th>
-						<th>Pasovi in načini</th>
-						<th>Status</th>
-						<th></th>
+						<th>Pasovi</th>
+						<th>Načini</th>
+						<th>Stanje</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each reservations as reservation (reservation._id)}
 						{@const user = users?.get(reservation.user)}
-						<tr class="border-base-300 transition-colors hover:bg-base-200/60">
-							<td>
+						<tr>
+							<td class="whitespace-nowrap">
 								{#if user}
-									<div class="font-callsign">{user.username}</div>
-									<div class="text-xs text-base-content/55">{user.name}</div>
+									<span class="font-callsign" title={user.name}>{user.username}</span>
 								{:else}
-									<span class="inline-block h-4 w-16 animate-pulse rounded bg-base-300"></span>
+									<span class="text-base-content/40">…</span>
 								{/if}
 							</td>
-							<td class="whitespace-nowrap font-mono text-sm">
-								{getUTCDateString(reservation.startDateTime)}
-								<div class="text-base-content/55">{timeRange(reservation)}</div>
-							</td>
-							<td>
-								<div class="flex flex-wrap gap-1">
-									{#each reservation.bands as band}
-										<span class="tag">{band}</span>
-									{/each}
-									{#each reservation.modes as mode}
-										<span class="tag border-primary/25 bg-primary/10 text-primary">{mode}</span>
-									{/each}
-								</div>
-							</td>
-							<td><ReservationStatusPill status={getReservationStatus(reservation, now)} /></td>
-							<td class="text-right">
-								<a
-									href="/reservation/{reservation._id}"
-									class="btn btn-square btn-ghost btn-sm"
-									aria-label="Odpri rezervacijo"
-								>
-									<Fa icon={faChevronRight} class="text-xs" />
+							<td class="whitespace-nowrap font-mono">
+								<a href="/reservation/{reservation._id}" class="hover:underline">
+									{getUTCDateString(reservation.startDateTime)}
+									<span class="text-base-content/55">{timeRange(reservation)}</span>
 								</a>
 							</td>
-						</tr>
-					{:else}
-						<tr>
-							<td colspan="5" class="py-10 text-center text-sm text-base-content/55">
-								Ni rezervacij.
-							</td>
+							<td class="font-mono">{reservation.bands.join(', ')}</td>
+							<td class="font-mono">{reservation.modes.join(', ')}</td>
+							<td><ReservationStatus status={getReservationStatus(reservation, now)} /></td>
 						</tr>
 					{/each}
 				</tbody>

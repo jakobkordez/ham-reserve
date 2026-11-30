@@ -40,13 +40,11 @@
 </script>
 
 <div class="modal {deleteUser ? 'modal-open' : ''}" role="dialog" aria-modal="true">
-	<div class="modal-box max-w-md">
-		<h3 class="text-lg font-semibold">Izbriši uporabnika</h3>
-		<p class="mt-2 text-sm text-base-content/70">
-			Ali res želiš izbrisati uporabnika
-			<span class="font-callsign text-base-content">{deleteUser?.username}</span>
-			({deleteUser?.name})? Rezervacije uporabnika ostanejo shranjene.
-		</p>
+	<div class="modal-box max-w-sm">
+		<h3 class="text-lg font-bold">
+			Izbriši <span class="font-callsign">{deleteUser?.username}</span>?
+		</h3>
+		<p class="muted mt-1 text-sm">{deleteUser?.name}</p>
 		{#if error}
 			<p class="mt-3 text-sm text-error">{error}</p>
 		{/if}

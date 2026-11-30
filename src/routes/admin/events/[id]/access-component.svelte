@@ -5,7 +5,7 @@
 	import type { Event } from '$lib/interfaces/event.interface';
 	import type { User } from '$lib/interfaces/user.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { faCircleExclamation, faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+	import { faXmark } from '@fortawesome/free-solid-svg-icons';
 	import Fa from 'svelte-fa';
 
 	const { event }: { event: Event } = $props();
@@ -56,65 +56,49 @@
 	}
 </script>
 
-<section class="panel">
-	<div class="panel-header">
-		<div>
-			<h2 class="section-title">Aktivatorji</h2>
-			<p class="mt-0.5 text-sm text-base-content/60">
-				Operaterji, ki lahko rezervirajo termine za ta dogodek.
-			</p>
-		</div>
-		{#if users}
-			<span class="font-mono text-sm text-base-content/55">{users.length}</span>
-		{/if}
+<section class="card-box">
+	<div class="card-title-row">
+		<h2>Aktivatorji</h2>
 	</div>
 
-	<div class="panel-body flex flex-col gap-4">
+	<div class="flex flex-col gap-4 p-5 sm:p-6">
 		<form
-			class="flex gap-2"
+			class="flex max-w-sm gap-2"
 			onsubmit={(e) => {
 				e.preventDefault();
 				grantAccess();
 			}}
 		>
 			<input
-				class="input input-bordered min-w-0 flex-1 font-mono uppercase placeholder:font-sans placeholder:normal-case"
-				placeholder="Klicni znak, npr. S56ABC"
+				class="input input-sm input-bordered min-w-0 flex-1 font-mono uppercase"
+				placeholder="Klicni znak"
 				aria-label="Klicni znak uporabnika"
 				use:uppercaseInput
 				bind:value={usernameInput}
 			/>
-			<button class="btn btn-primary" disabled={!usernameInput}>
-				<Fa icon={faPlus} class="text-xs" />
-				Dodaj
-			</button>
+			<button class="btn btn-primary btn-sm" disabled={!usernameInput}>Dodaj</button>
 		</form>
 
 		{#if error}
-			<div class="flex items-center gap-2 text-sm text-error" role="alert">
-				<Fa icon={faCircleExclamation} />
-				{error}
-			</div>
+			<p class="text-sm text-error" role="alert">{error}</p>
 		{/if}
 
 		{#if !users}
-			<Loading class="py-4" />
-		{:else if users.length === 0}
-			<p class="text-sm text-base-content/55">Dogodek še nima aktivatorjev.</p>
-		{:else}
+			<Loading class="py-2" />
+		{:else if users.length > 0}
 			<ul class="flex flex-wrap gap-2">
 				{#each users as user (user._id)}
 					<li
-						class="inline-flex items-center gap-2 rounded-full border border-base-300 bg-base-200 py-1 pl-3.5 pr-1"
+						class="inline-flex items-center gap-1 rounded-full bg-base-200 py-1 pl-3 pr-1"
 						title={user.name}
 					>
 						<span class="font-callsign text-sm">{user.username}</span>
 						<button
-							class="btn btn-circle btn-ghost btn-xs text-base-content/50 hover:text-error"
+							class="grid size-6 place-items-center rounded-full text-base-content/40 hover:bg-base-300 hover:text-base-content"
 							onclick={() => revokeAccess(user._id)}
 							aria-label="Odstrani {user.username}"
 						>
-							<Fa icon={faXmark} />
+							<Fa icon={faXmark} class="text-xs" />
 						</button>
 					</li>
 				{/each}

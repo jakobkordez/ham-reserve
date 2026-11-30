@@ -24,17 +24,12 @@
 </script>
 
 <fieldset>
-	<legend class="field-label w-full">
-		{label}
-		{#if selected.size > 0}
-			<span class="text-xs font-normal text-base-content/55">izbrano: {selected.size}</span>
-		{/if}
-	</legend>
-	<div class="flex flex-wrap gap-1.5">
+	<legend class="field-label">{label}</legend>
+	<div class="flex flex-wrap gap-1">
 		{#each Array.from(available) as value (value)}
 			<button
 				type="button"
-				class="chip font-mono"
+				class="chip"
 				aria-pressed={selected.has(value)}
 				onclick={() => toggle(value)}
 			>
@@ -44,7 +39,7 @@
 
 		{#if others.length > 0}
 			<select
-				class="select select-bordered select-sm h-8 min-h-8 font-mono"
+				class="select select-bordered select-sm font-mono"
 				value=""
 				aria-label={otherLabel}
 				onchange={(e) => {

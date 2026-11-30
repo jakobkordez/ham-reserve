@@ -2,17 +2,12 @@
 	import { page } from '$app/stores';
 </script>
 
-<div class="container flex flex-col items-center gap-4 py-24 text-center">
-	<div class="font-mono text-7xl font-medium tracking-tight text-base-content/25">
-		{$page.status}
-	</div>
-	<h1 class="text-2xl font-semibold tracking-tight">
+<div class="container py-16 text-center">
+	<h1 class="text-2xl font-bold">
 		{$page.status === 404 ? 'Stran ne obstaja' : 'Prišlo je do napake'}
 	</h1>
-	<p class="muted max-w-md">
-		{$page.status === 404
-			? 'Povezava je napačna ali pa je bila stran odstranjena.'
-			: ($page.error?.message ?? 'Poskusi znova čez nekaj trenutkov.')}
-	</p>
-	<a href="/" class="btn btn-primary mt-2">Na seznam dogodkov</a>
+	{#if $page.status !== 404 && $page.error?.message}
+		<p class="muted mt-2">{$page.error.message}</p>
+	{/if}
+	<a href="/" class="btn btn-surface btn-sm mt-6">Na seznam dogodkov</a>
 </div>

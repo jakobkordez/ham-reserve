@@ -5,11 +5,8 @@
 	import { COMMON_MODES, Mode } from '$lib/enums/mode.enum';
 	import type { Event } from '$lib/interfaces/event.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
-	import { createTimeState } from '$lib/stores/time-state.svelte';
 	import { dayInMs, getUTCString, getUTCTimeString, hourInMs } from '$lib/util/date.util';
 	import { formatHours } from '$lib/util/status.util';
-	import { faCircleExclamation, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
-	import Fa from 'svelte-fa';
 	import { clampDate } from '..';
 	import ChipPicker from './chip-picker.svelte';
 	import DateTimeInput from './date-time-input.svelte';
@@ -17,7 +14,6 @@
 	const { event }: { event: Event } = $props();
 
 	const auth = getAuthContext();
-	const now = createTimeState(10_000);
 
 	function floorHour(date: number) {
 		return new Date(Math.floor(date / hourInMs) * hourInMs);
@@ -132,122 +128,89 @@
 	}
 </script>
 
-<section class="panel">
-	<div class="panel-header">
-		<div>
-			<h2 class="section-title">Nova rezervacija</h2>
-			<p class="mt-0.5 text-sm text-base-content/60">
-				Vsi časi so v UTC. Trenutno je
-				<span class="font-mono">{getUTCTimeString(now.time)}</span> UTC.
-			</p>
-		</div>
+<section class="card-box">
+	<div class="card-title-row">
+		<h2>Nova rezervacija</h2>
 	</div>
 
-	<div class="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
-		<div class="panel-body flex flex-col gap-6">
-			<fieldset class="flex flex-col gap-3">
-				<div class="grid gap-4 sm:grid-cols-2">
-					<DateTimeInput label="Začetek" bind:value={startDT} />
-					<DateTimeInput label="Konec" bind:value={endDT} />
-				</div>
-				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 text-xs text-base-content/55">Trajanje:</span>
-					{#each [1, 2, 3, 4, 6] as h}
-						<button
-							type="button"
-							class="chip h-7 min-w-0 px-2.5 font-mono text-xs"
-							aria-pressed={endDT.valueOf() - startDT.valueOf() === h * hourInMs}
-							onclick={() => setDuration(h)}
-						>
-							{h} h
-						</button>
-					{/each}
-				</div>
-			</fieldset>
+	<div class="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+		<div class="flex flex-col gap-5">
+			<div class="grid gap-4 sm:grid-cols-2">
+				<DateTimeInput label="Začetek" bind:value={startDT} />
+				<DateTimeInput label="Konec" bind:value={endDT} />
+			</div>
+
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Trajanje">
+				{#each [1, 2, 3, 4, 6] as h}
+					<button
+						type="button"
+						class="chip h-7 min-w-0 px-2.5 text-xs"
+						aria-pressed={endDT.valueOf() - startDT.valueOf() === h * hourInMs}
+						onclick={() => setDuration(h)}
+					>
+						{h} h
+					</button>
+				{/each}
+			</div>
 
 			<ChipPicker
-				label="Frekvenčni pasovi"
+				label="Pasovi"
 				bind:selected={bands}
 				bind:available={availableBands}
 				all={Object.values(Band)}
-				otherLabel="Drug pas …"
+				otherLabel="Drug"
 			/>
 
 			<ChipPicker
-				label="Načini dela"
+				label="Načini"
 				bind:selected={modes}
 				bind:available={availableModes}
 				all={Object.values(Mode)}
-				otherLabel="Drug način …"
+				otherLabel="Drug"
 			/>
 		</div>
 
-		<aside
-			class="flex flex-col gap-4 border-t border-base-300 bg-base-200/50 p-5 sm:p-6 lg:rounded-br-box lg:border-l lg:border-t-0"
-		>
-			<h3 class="eyebrow">Povzetek</h3>
-
-			<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm">
-				<dt class="text-base-content/60">Začetek</dt>
+		<aside class="flex flex-col gap-4 self-start rounded-box bg-base-200 p-4">
+			<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+				<dt class="muted">Začetek</dt>
 				<dd class="text-right font-mono">{getUTCString(startDT)}</dd>
-				<dt class="text-base-content/60">Konec</dt>
+				<dt class="muted">Konec</dt>
 				<dd class="text-right font-mono">{getUTCString(endDT)}</dd>
-				<dt class="text-base-content/60">Trajanje</dt>
-				<dd class="text-right">
-					{endDT > startDT ? formatHours(startDT, endDT) : '—'}
-				</dd>
-				<dt class="text-base-content/60">Pasovi</dt>
+				<dt class="muted">Trajanje</dt>
+				<dd class="text-right">{endDT > startDT ? formatHours(startDT, endDT) : '—'}</dd>
+				<dt class="muted">Pasovi</dt>
 				<dd class="text-right font-mono">{bands.size ? Array.from(bands).join(', ') : '—'}</dd>
-				<dt class="text-base-content/60">Načini</dt>
+				<dt class="muted">Načini</dt>
 				<dd class="text-right font-mono">{modes.size ? Array.from(modes).join(', ') : '—'}</dd>
 			</dl>
 
 			{#if issues.length > 0 || error}
-				<ul class="flex flex-col gap-2 text-sm">
+				<ul class="flex flex-col gap-1 text-sm">
 					{#each issues as issue}
-						<li
-							class="flex gap-2 rounded-lg border px-3 py-2 {issue.level === 'error'
-								? 'border-error/30 bg-error/10'
-								: 'border-warning/50 bg-warning/10'}"
-						>
-							<Fa
-								icon={issue.level === 'error' ? faCircleExclamation : faTriangleExclamation}
-								class="mt-0.5 shrink-0 {issue.level === 'error' ? 'text-error' : 'text-warning'}"
-							/>
+						<li class={issue.level === 'error' ? 'text-error' : 'rounded bg-warning/25 px-2 py-1'}>
 							{issue.text}
 						</li>
 					{/each}
 					{#each error ?? [] as e}
-						<li class="flex gap-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2">
-							<Fa icon={faCircleExclamation} class="mt-0.5 shrink-0 text-error" />
-							{e}
-						</li>
+						<li class="text-error">{e}</li>
 					{/each}
 				</ul>
 			{/if}
 
-			<div class="mt-auto flex flex-col gap-2 pt-2">
-				{#if bands.size === 0 || modes.size === 0}
-					<p class="text-xs text-base-content/55">Izberi vsaj en pas in en način dela.</p>
-				{/if}
-				<button class="btn btn-primary w-full" onclick={checkOverlap} disabled={!allValid}>
-					Rezerviraj
-				</button>
-			</div>
+			<button class="btn btn-primary w-full" onclick={checkOverlap} disabled={!allValid}>
+				Rezerviraj
+			</button>
 		</aside>
 	</div>
 
 	<div class="modal {modalOpen ? 'modal-open' : ''}" role="dialog" aria-modal="true">
-		<div class="modal-box max-w-md">
-			<h3 class="text-lg font-semibold">Potrdi rezervacijo</h3>
-			<p class="mt-1 text-sm text-base-content/60">Preveri podatke, preden potrdiš.</p>
+		<div class="modal-box max-w-sm">
+			<h3 class="text-lg font-bold">Potrdi rezervacijo</h3>
 
-			<dl class="mt-5 divide-y divide-base-300 rounded-lg border border-base-300 text-sm">
-				{#each [['Klicni znak', event.callsign], ['Začetek', getUTCString(startDT)], ['Konec', getUTCString(endDT)], ['Trajanje', formatHours(startDT, endDT)], ['Pasovi', Array.from(bands).join(', ')], ['Načini', Array.from(modes).join(', ')]] as [k, v]}
-					<div class="flex justify-between gap-4 px-4 py-2.5">
-						<dt class="text-base-content/60">{k}</dt>
-						<dd class="text-right font-mono font-medium">{v}</dd>
-					</div>
+			<dl class="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+				{#each [['Klicni znak', event.callsign], ['Začetek', getUTCString(startDT)], ['Konec', getUTCString(endDT)], ['Pasovi', Array.from(bands).join(', ')], ['Načini', Array.from(modes).join(', ')]] as [k, v]}
+					<dt class="muted">{k}</dt>
+					<dd class="text-right font-mono">{v}</dd>
 				{/each}
 			</dl>
 
@@ -257,7 +220,7 @@
 					{#if submitting}
 						<span class="loading loading-spinner loading-sm"></span>
 					{/if}
-					Potrdi rezervacijo
+					Potrdi
 				</button>
 			</div>
 		</div>
