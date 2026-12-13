@@ -263,6 +263,17 @@ export const apiFunctions = {
 			})
 		).data;
 	},
+	mergeReservations: async (accessToken: string, ids: string[]) => {
+		return (
+			await api.post<Reservation>(
+				'/reservations/merge',
+				{ ids },
+				{
+					headers: { Authorization: `Bearer ${accessToken}` }
+				}
+			)
+		).data;
+	},
 	uploadLog: async (accessToken: string, reservationId: string, file: File) => {
 		const formData = new FormData();
 		formData.append('file', file);

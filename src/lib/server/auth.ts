@@ -43,11 +43,16 @@ export function requireUser(request: Request): TokenUser {
 	return verify(bearerToken(request), secret('JWT_ACCESS_SECRET'));
 }
 
+/** Whether the user has the admin role. */
+export async function isAdmin(userId: string): Promise<boolean> {
+	const user = await User.findById(userId);
+	return !!user?.roles?.includes('admin');
+}
+
 /** Requires a valid access token belonging to an admin. */
 export async function requireAdmin(request: Request): Promise<TokenUser> {
 	const tokenUser = requireUser(request);
-	const user = await User.findById(tokenUser.id);
-	if (!user?.roles?.includes('admin')) throw new HttpError(403, 'Forbidden resource');
+	if (!(await isAdmin(tokenUser.id))) throw new HttpError(403, 'Forbidden resource');
 	return tokenUser;
 }
 

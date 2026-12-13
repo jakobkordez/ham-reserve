@@ -89,16 +89,17 @@ Every endpoint is a `+server.ts` file under `src/routes/api`, and its folder pat
 
 Protected endpoints call `requireUser(request)` or `requireAdmin(request)`, which check the `Authorization: Bearer <accessToken>` header.
 
-| Area         | Endpoints                                                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth         | `POST auth/login`, `GET auth/refresh` (refresh token), `GET auth/logout`, `PATCH auth/password`                                                                                                                     |
-| Users        | `GET/PATCH users/me`, `GET users/me/reservations`, admin: `GET/POST users`, `GET/PATCH/DELETE users/:id`, `PATCH users/:id/password`, `GET users/:id/reservations`, `GET users/search/:username`, `POST users/many` |
-| Events       | `GET events` (current, public), `GET events/:id` (public), `GET events/private`, admin: `POST events`, `GET events/all`, `PATCH/DELETE events/:id`, `GET events/:id/grant/:userId`, `GET events/:id/revoke/:userId` |
-| Reservations | `GET events/:id/reservations` (public), `POST events/:id/reservations`, `GET/PATCH reservations/:id`, `PATCH reservations/:id/cancel`, `GET/POST reservations/:id/log`, admin: `DELETE reservations/:id`            |
+| Area         | Endpoints                                                                                                                                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth         | `POST auth/login`, `GET auth/refresh` (refresh token), `GET auth/logout`, `PATCH auth/password`                                                                                                                                     |
+| Users        | `GET/PATCH users/me`, `GET users/me/reservations`, admin: `GET/POST users`, `GET/PATCH/DELETE users/:id`, `PATCH users/:id/password`, `GET users/:id/reservations`, `GET users/search/:username`, `POST users/many`                 |
+| Events       | `GET events` (current, public), `GET events/:id` (public), `GET events/private`, admin: `POST events`, `GET events/all`, `PATCH/DELETE events/:id`, `GET events/:id/grant/:userId`, `GET events/:id/revoke/:userId`                 |
+| Reservations | `GET events/:id/reservations` (public), `POST events/:id/reservations`, `GET/PATCH reservations/:id`, `PATCH reservations/:id/cancel`, `GET/POST reservations/:id/log`, `POST reservations/merge`, admin: `DELETE reservations/:id` |
 
 Deletes are soft: they set `isDeleted: true` and keep the record.
 
 ### Data notes
 
 - In the `reservations` collection, `user` and `event` are stored as **id strings**, not ObjectIds, and the schema matches that. Event `access` arrays hold ObjectIds.
+- A **merged** reservation (`POST reservations/merge`) lists the time slots it was made from in `slots`. Its `startDateTime`, `endDateTime`, `bands` and `modes` span all of them, so availability checks must go through `reservationSlots()` in `src/lib/util/slots.util.ts`. The reservations merged into it are soft-deleted with `mergedInto` set. Operators merge their own reservations; admins can merge any single operator's.
 - No endpoint can create the first admin. Set `roles: ["user", "admin"]` on a user directly in the database.

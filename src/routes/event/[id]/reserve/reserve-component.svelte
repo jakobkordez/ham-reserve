@@ -6,6 +6,7 @@
 	import type { Event } from '$lib/interfaces/event.interface';
 	import { getAuthContext } from '$lib/stores/auth-state.svelte';
 	import { dayInMs, getUTCString, getUTCTimeString, hourInMs } from '$lib/util/date.util';
+	import { overlappingSlots } from '$lib/util/slots.util';
 	import { formatHours } from '$lib/util/status.util';
 	import { clampDate } from '..';
 	import ChipPicker from './chip-picker.svelte';
@@ -75,13 +76,13 @@
 				const bandS = new Set(Array.from(bands).map((band) => band.toString()));
 				const modeS = new Set(Array.from(modes).map((mode) => mode.toString()));
 				const overlaps = [];
-				for (const reservation of reservations) {
-					const bandOverlap = reservation.bands.filter((band) => bandS.has(band));
-					const modeOverlap = reservation.modes.filter((mode) => modeS.has(mode));
+				for (const slot of reservations.flatMap((r) => overlappingSlots(r, startDT, endDT))) {
+					const bandOverlap = slot.bands.filter((band) => bandS.has(band));
+					const modeOverlap = slot.modes.filter((mode) => modeS.has(mode));
 					if (bandOverlap.length && modeOverlap.length)
 						overlaps.push({
-							start: reservation.startDateTime,
-							end: reservation.endDateTime,
+							start: slot.startDateTime,
+							end: slot.endDateTime,
 							bands: bandOverlap,
 							modes: modeOverlap
 						});

@@ -47,12 +47,7 @@
 	{#if auth.user && event.access.includes(auth.user._id)}
 		<ReserveComponent {event} />
 
-		<section class="card-box overflow-hidden">
-			<div class="card-title-row">
-				<h2>Moje rezervacije</h2>
-			</div>
-			<MyReservations eventId={event._id} />
-		</section>
+		<MyReservations eventId={event._id} />
 	{:else if auth.user === null}
 		<div class="card-box flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
 			<span>Za rezervacijo se prijavi.</span>

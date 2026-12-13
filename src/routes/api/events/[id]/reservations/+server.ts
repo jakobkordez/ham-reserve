@@ -3,6 +3,7 @@ import { requireUser } from '$lib/server/auth';
 import { createReservationSchema } from '$lib/server/validation';
 import { findReservations } from '$lib/server/reservations';
 import { Event, Reservation } from '$lib/server/models';
+import { overlappingSlots } from '$lib/util/slots.util';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -40,13 +41,15 @@ export const POST = route(async ({ request, params }) => {
 	const bands = new Set(dto.bands);
 	const modes = new Set(dto.modes);
 	for (const r of overlapping) {
-		for (const m of r.modes) {
-			if (!modes.has(m)) continue;
-			for (const b of r.bands) {
-				if (bands.has(b))
-					errors.push(
-						`Mode ${m} on band ${b} is already reserved for ${r.startDateTime.toISOString()} - ${r.endDateTime.toISOString()}`
-					);
+		for (const slot of overlappingSlots(r, startDT, endDT)) {
+			for (const m of slot.modes) {
+				if (!modes.has(m)) continue;
+				for (const b of slot.bands) {
+					if (bands.has(b))
+						errors.push(
+							`Mode ${m} on band ${b} is already reserved for ${slot.startDateTime.toISOString()} - ${slot.endDateTime.toISOString()}`
+						);
+				}
 			}
 		}
 	}

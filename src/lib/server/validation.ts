@@ -38,3 +38,4 @@ export const createReservationSchema = z.object({
 	bands: nonEmptyStrings
 });
 export const updateReservationSchema = createReservationSchema.partial();
+export const mergeReservationsSchema = z.object({ ids: idListSchema.min(2) });

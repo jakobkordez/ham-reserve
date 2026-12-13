@@ -36,14 +36,26 @@ export interface LogSummary {
 	warnings?: string[];
 }
 
-export interface ReservationDoc {
-	// Stored as plain id strings (not ObjectIds) in the existing data
-	user: string;
-	event: string;
+export interface ReservationSlotDoc {
 	startDateTime: Date;
 	endDateTime: Date;
 	modes: string[];
 	bands: string[];
+}
+
+export interface ReservationDoc {
+	// Stored as plain id strings (not ObjectIds) in the existing data
+	user: string;
+	event: string;
+	// For a merged reservation these span all of its slots
+	startDateTime: Date;
+	endDateTime: Date;
+	modes: string[];
+	bands: string[];
+	/** Set on merged reservations: the time slots actually reserved. */
+	slots?: ReservationSlotDoc[];
+	/** Set on reservations that were merged into another one (and deleted). */
+	mergedInto?: string;
 	adiFile?: string;
 	logSummary?: LogSummary;
 	isCancelled: boolean;
@@ -82,6 +94,21 @@ const reservationSchema = new Schema<ReservationDoc>({
 	endDateTime: { type: Date, required: true },
 	modes: { type: [String], required: true },
 	bands: { type: [String], required: true },
+	slots: {
+		type: [
+			new Schema<ReservationSlotDoc>(
+				{
+					startDateTime: { type: Date, required: true },
+					endDateTime: { type: Date, required: true },
+					modes: { type: [String], required: true },
+					bands: { type: [String], required: true }
+				},
+				{ _id: false }
+			)
+		],
+		default: undefined
+	},
+	mergedInto: String,
 	adiFile: { type: String, ...hidden },
 	logSummary: {
 		type: new Schema(

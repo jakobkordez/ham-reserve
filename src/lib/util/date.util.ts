@@ -29,6 +29,14 @@ export function getUTCString(dt: Date) {
 	return `${date} ${time} UTC`;
 }
 
+/** E.g. "13. 12. 2026 10:00–12:00", or "13. 12. 2026 22:00 – 14. 12. 02:00" across midnight. */
+export function getUTCRangeString(start: Date, end: Date) {
+	const date = getUTCDateString(start);
+	if (date === getUTCDateString(end))
+		return `${date} ${getUTCTimeString(start)}–${getUTCTimeString(end)}`;
+	return `${date} ${getUTCTimeString(start)} – ${getUTCDMString(end)} ${getUTCTimeString(end)}`;
+}
+
 export const hourInMs = 1000 * 60 * 60;
 
 export const dayInMs = hourInMs * 24;
